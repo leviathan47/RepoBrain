@@ -221,3 +221,42 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RepoBrain outputs and sensitive local state
+repobrain-output/
+repobrain-report.json
+repobrain-report.md
+repobrain-context.md
+project-structure.md
+important-files.md
+dependencies.md
+**/__pycache__/
+**/*.egg-info/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/build/
+**/dist/
+**/node_modules/
+**/.venv/
+**/venv/
+.env.*
+!.env.example
+.secrets/
+.terraform/
+.aws/
+.docker/
+.gnupg/
+.kube/
+.ssh/
+secrets/
+credentials.*
+credentials-*
+*.key
+*.pem
+*.p12
+*.pfx
+*.tfstate
+*.tfvars
+.vscode/
+.github/modernize/
