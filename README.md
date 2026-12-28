@@ -17,7 +17,8 @@ code.
 - Analyzes supported dependency manifests and identifies selected frameworks
   and major libraries.
 - Finds likely application entry points using both filenames and static
-  evidence in source files or package metadata.
+  evidence in source files or package metadata, including nested
+  `package.json` files.
 - Reports architecture signals such as source modules, layers, routes, tests,
   database indicators, and infrastructure files.
 - Scores important files with a transparent, deterministic scoring model.
@@ -174,7 +175,9 @@ repositories and review generated reports before sharing them.
   generated code, or every framework convention.
 - Dependency support covers common manifest formats but not every ecosystem,
   workspace layout, or conditional dependency declaration.
-- Import centrality currently resolves Python imports and relative
+- Import centrality currently resolves Python imports (absolute, relative, and
+  through `src/` directories; `from package import module` counts toward the
+  package, not the module) and relative
   JavaScript/TypeScript imports; other languages receive filename, manifest,
   and directory-based scoring only.
 - Purpose summaries are intentionally conservative. RepoBrain does not copy

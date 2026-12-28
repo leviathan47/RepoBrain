@@ -35,12 +35,55 @@ def _local_imports(
     paths = set(files)
     references: Counter[Path] = Counter()
     module_targets: dict[str, Path] = {}
+    # Modules importable from a src/ root, with the project directory holding it.
+    src_targets: dict[str, list[tuple[Path, Path]]] = {}
     for path in files:
         if path.suffix.lower() == ".py":
-            module = path.with_suffix("").as_posix().replace("/", ".")
-            module_targets[module] = path
+            module_paths = [path.with_suffix("")]
             if path.name == "__init__.py":
-                module_targets[path.parent.as_posix().replace("/", ".")] = path
+                module_paths.append(path.parent)
+            for module_path in module_paths:
+                parts = module_path.parts
+                module_targets[".".join(parts)] = path
+                for index, part in enumerate(parts[:-1]):
+                    if part == "src":
+                        src_targets.setdefault(".".join(parts[index + 1 :]), []).append(
+                            (Path(*parts[:index]), path)
+                        )
+
+    def resolve_src_module(name: str, importer: Path) -> Path | None:
+        candidates = src_targets.get(name, [])
+        own_project = [
+            candidate for candidate in candidates if candidate[0] in importer.parents
+        ]
+        if own_project:
+            return max(own_project, key=lambda item: len(item[0].parts))[1]
+        # Without a shared project, only an unambiguous name is safe to count.
+        return candidates[0][1] if len(candidates) == 1 else None
+
+    def resolve_python_module(name: str, importer: Path) -> Path | None:
+        module = name.lstrip(".")
+        level = len(name) - len(module)
+        if level:
+            package = importer.parent.parts
+            if level - 1 > len(package):
+                return None
+            base = Path(*package[: len(package) - level + 1], *module.split("."))
+            return next(
+                (
+                    candidate
+                    for candidate in (Path(f"{base}.py"), base / "__init__.py")
+                    if candidate in paths
+                ),
+                None,
+            )
+        # Fall back to the closest parent package when the module is unknown.
+        while module:
+            target = module_targets.get(module) or resolve_src_module(module, importer)
+            if target:
+                return target
+            module = module.rpartition(".")[0]
+        return None
 
     def resolve_candidate(candidate: Path) -> Path | None:
         for suffix in ("", *_RESOLVABLE_SUFFIXES):
@@ -61,12 +104,7 @@ def _local_imports(
         if importer.suffix.lower() == ".py":
             for module in _PYTHON_IMPORT.findall(content):
                 name = next((part for part in module if part), "")
-                target = module_targets.get(name)
-                if target is None:
-                    for known_module, known_path in module_targets.items():
-                        if name.startswith(f"{known_module}."):
-                            target = known_path
-                            break
+                target = resolve_python_module(name, importer)
                 if target:
                     imported_paths.add(target)
         elif importer.suffix.lower() in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:

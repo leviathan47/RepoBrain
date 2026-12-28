@@ -72,25 +72,38 @@ def _package_entry_declarations(
     root: Path,
     allowed_files: set[Path],
 ) -> dict[str, list[str]]:
-    package_file = root / "package.json"
-    if (
-        Path("package.json") not in allowed_files
-        or package_file.is_symlink()
-        or not package_file.is_file()
-    ):
-        return {}
+    declarations: dict[str, list[str]] = {}
+    for manifest in sorted(allowed_files):
+        if manifest.name != "package.json":
+            continue
+        for entry, field in _manifest_entries(root, manifest):
+            path = (manifest.parent / entry).as_posix()
+            declarations.setdefault(path, []).append(
+                f"Declared by {manifest.as_posix()} {field}"
+            )
+    return declarations
+
+
+def _manifest_entries(root: Path, manifest: Path) -> list[tuple[str, str]]:
+    if manifest.is_absolute() or ".." in manifest.parts:
+        return []
+    package_file = root / manifest
     try:
-        if package_file.stat(follow_symlinks=False).st_size > 1_000_000:
-            return {}
+        if (
+            any((root / path).is_symlink() for path in (manifest, *manifest.parents))
+            or not package_file.is_file()
+            or package_file.stat(follow_symlinks=False).st_size > 1_000_000
+        ):
+            return []
         data = json.loads(package_file.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
-        return {}
-    declarations: dict[str, list[str]] = {}
+        return []
+    if not isinstance(data, dict):
+        return []
+    entries = []
     main = data.get("main")
     if isinstance(main, str) and _safe_relative_declaration(main):
-        declarations.setdefault(Path(main).as_posix(), []).append(
-            "Declared by package.json main"
-        )
+        entries.append((main, "main"))
     scripts = data.get("scripts", {})
     if isinstance(scripts, dict):
         for script_name in ("start", "serve"):
@@ -101,10 +114,8 @@ def _package_entry_declarations(
                     script,
                 )
                 if match and _safe_relative_declaration(match.group(1)):
-                    declarations.setdefault(Path(match.group(1)).as_posix(), []).append(
-                        f"Declared by package.json {script_name} script"
-                    )
-    return declarations
+                    entries.append((match.group(1), f"{script_name} script"))
+    return entries
 
 
 def _safe_relative_declaration(value: str) -> bool:
