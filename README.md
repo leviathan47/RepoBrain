@@ -27,6 +27,10 @@ code.
   database indicators, and infrastructure files.
 - Scores important files with a transparent, deterministic scoring model.
 - Generates Markdown and JSON reports plus a compact AI-ready context file.
+- Shows what your changes can affect, with the import chain behind each result,
+  imports broken by a deleted or moved file, and the tests to run first.
+- Compares two reports to show what changed between scans.
+- Lets a coding agent ask about the repository through a read-only MCP server.
 - Runs entirely on the local machine. Source files are never executed or sent
   to an external service.
 
@@ -91,11 +95,70 @@ file; the AI context and supporting Markdown summaries are always generated.
 The output directory is excluded from the scan when it is inside the target
 repository.
 
+### See what a change can affect
+
+Run this inside a Git repository:
+
+```shell
+repobrain impact                      # changes you have not committed
+repobrain impact --base main          # everything since your branch left main
+repobrain impact --format tests       # only the paths of tests to run
+```
+
+The report lists broken imports, tests, entry points and files that import the
+changed code, dependency changes, and files that usually change in the same
+commits. Direct imports are facts; longer chains and shared history are only
+signs of a possible effect. It compares the files on disk, so check out the
+branch you want to examine.
+
+To see the report on every pull request, add this workflow. It needs no secrets,
+writes to the job summary, and never blocks a merge:
+
+```yaml
+name: change report
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: leviathan47/RepoBrain@main
+```
+
+### Compare two scans
+
+```shell
+repobrain compare old/repobrain-report.json new/repobrain-report.json
+```
+
+### Connect a coding agent
+
+`repobrain mcp` is a [Model Context Protocol](https://modelcontextprotocol.io)
+server. The agent starts it and can then look up files, their imports and
+importers, and the effect of the current changes. It only reads. For Claude Code:
+
+```shell
+claude mcp add repobrain -- repobrain mcp .
+```
+
+Other agents need the command `repobrain` with the arguments `mcp` and the path
+of the repository.
+
+RepoBrain itself sends nothing anywhere. The agent does send the answers it
+receives, such as file paths, to its own AI provider.
+
 ### CLI commands
 
 | Command | Purpose |
 | --- | --- |
 | `repobrain analyze [DIRECTORY]` | Analyze a repository and write reports. |
+| `repobrain impact [DIRECTORY]` | Show what changes can affect and which tests to run. |
+| `repobrain compare OLD NEW` | Compare two JSON reports. |
+| `repobrain mcp [DIRECTORY]` | Serve a coding agent over standard input and output. |
 | `repobrain analyze --help` | Show analyze options. |
 | `repobrain --help` | Show top-level CLI help. |
 | `repobrain --version` | Print the installed RepoBrain version. |
@@ -156,6 +219,9 @@ dependency is still listed when the manifest format is supported.
   key.
 - Scanned code, build scripts, and package lifecycle scripts are never
   executed.
+- `impact` runs your installed `git` to read history. Hooks, filters, external
+  diff tools and other programs named in the repository's own Git settings are
+  switched off.
 - Symlinks are skipped, preventing traversal to content outside the selected
   repository.
 - `.gitignore` rules, explicit `--exclude` patterns, and a default 1 MB file
@@ -185,6 +251,9 @@ repositories and review generated reports before sharing them.
   not followed. Imports recognized as local but not matched are counted in the
   report as unresolved. Other languages receive filename, manifest, and
   directory-based scoring only.
+- `impact` follows imports, not behaviour. Changes that spread through an API,
+  a database or configuration are not seen. When every test imports the whole
+  package, most tests are listed, with the most relevant first.
 - Ruby entry points, and commands without a file extension, are not detected.
 - Startup code quoted in a docstring or comment can still be reported as an
   entry point.

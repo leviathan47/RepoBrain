@@ -16,6 +16,19 @@
 - [x] Local validation on Windows / Python 3.11: 48 passed; 2 symlink tests
   skipped because this account cannot create symlinks.
 
+## After 0.1.0 — implemented
+
+- [x] Change impact with evidence for each result, and a GitHub Action for it.
+- [x] Comparison of two reports.
+- [x] Read-only MCP server for coding agents.
+
+`benchmarks/tests_found.py` replays past commits that changed both code and
+tests, using only the code change and the history before it. On `httpx` and
+`pinia` (100 commits, 176 changed tests), which were not used while building the
+feature, 81% of those tests were listed and 70% were in the first 20. Matching
+by name alone finds 30%. A naming pattern and a threshold were adjusted
+afterwards, so later runs on these two repositories are not independent.
+
 ## Known follow-up work
 
 - Expand framework, language-specific import, and manifest coverage based on

@@ -1,0 +1,32 @@
+name: RepoBrain change report
+description: Shows what a pull request can affect and which tests to run, in the job summary. Needs no secrets and never blocks a merge.
+inputs:
+  base:
+    description: Branch or commit to compare with. Defaults to the pull request's base.
+    default: ""
+  directory:
+    description: Top folder of the checked-out repository.
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Write the change report
+      shell: bash
+      # Values go through the environment so that a branch name cannot run as a command.
+      env:
+        BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}
+        DIRECTORY: ${{ inputs.directory }}
+        ACTION: ${{ github.action_path }}
+      run: |
+        python -m venv "$RUNNER_TEMP/repobrain"
+        tool="$RUNNER_TEMP/repobrain/bin"
+        [ -d "$tool" ] || tool="$RUNNER_TEMP/repobrain/Scripts"
+        "$tool/python" -m pip install --quiet "$ACTION"
+        if ! "$tool/repobrain" impact "$DIRECTORY" --base "$BASE" > "$RUNNER_TEMP/repobrain.md"; then
+          echo "::warning::RepoBrain could not compare this change. Check out the full history with fetch-depth: 0."
+          exit 0
+        fi
+        head -c 900000 "$RUNNER_TEMP/repobrain.md" >> "$GITHUB_STEP_SUMMARY"

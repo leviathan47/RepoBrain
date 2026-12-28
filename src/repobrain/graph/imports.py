@@ -64,11 +64,26 @@ class ImportGraph:
         }
 
 
-def build_import_graph(root: Path, files: Iterable[Path]) -> ImportGraph:
+def build_import_graph(
+    root: Path,
+    files: Iterable[Path],
+    *,
+    missing: Iterable[Path] = (),
+    only: Iterable[Path] | None = None,
+) -> ImportGraph:
+    """Read imports and match them to files.
+
+    ``missing`` names files that no longer exist but may still be imported.
+    ``only`` limits which files are read.
+    """
     root = Path(root).resolve()
     file_paths = sorted({Path(path) for path in files})
-    python = PythonResolver(file_paths)
-    javascript = JavaScriptResolver(root, file_paths)
+    known = sorted({*file_paths, *missing})
+    python = PythonResolver(known)
+    javascript = JavaScriptResolver(root, known)
+    if only is not None:
+        wanted = set(only)
+        file_paths = [path for path in file_paths if path in wanted]
     graph = ImportGraph()
 
     for source in file_paths:
