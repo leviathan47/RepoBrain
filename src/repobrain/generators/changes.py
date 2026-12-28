@@ -77,7 +77,7 @@ def _section(title: str, items: list[str], note: str = "") -> list[str]:
         return []
     lines = ["", f"## {title}", "", *(f"- {item}" for item in items[:_LIMIT])]
     if len(items) > _LIMIT:
-        lines.append(f"- {len(items) - _LIMIT:,} more")
+        lines.append(f"- {len(items) - _LIMIT:,} more (use `--format json` to see all)")
     if note:
         lines += ["", note] if items else [note]
     return lines

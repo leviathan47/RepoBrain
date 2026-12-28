@@ -148,7 +148,8 @@ claude mcp add repobrain -- repobrain mcp .
 Other agents need the command `repobrain` with the arguments `mcp` and the path
 of the repository.
 
-RepoBrain itself sends nothing anywhere. The agent does send the answers it
+A small test found no gain for an agent that searches well by itself; see
+[ROADMAP.md](ROADMAP.md). RepoBrain itself sends nothing anywhere. The agent does send the answers it
 receives, such as file paths, to its own AI provider.
 
 ### CLI commands
