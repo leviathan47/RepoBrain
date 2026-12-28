@@ -3,12 +3,12 @@ import tomllib
 from pathlib import Path
 from typing import Iterable
 
-from repobrain.analyzers.source_utils import (
+from repodossier.analyzers.source_utils import (
     is_auxiliary_path,
     read_source_file,
     read_text_file,
 )
-from repobrain.graph.packages import built_source_candidates, load_json
+from repodossier.graph.packages import built_source_candidates, load_json
 
 
 _ENTRY_NAMES = {

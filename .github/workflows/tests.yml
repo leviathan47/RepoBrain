@@ -41,6 +41,6 @@ jobs:
           mkdir "$RUNNER_TEMP/sample"
           echo 'print("hello")' > "$RUNNER_TEMP/sample/main.py"
           cd "$RUNNER_TEMP"
-          clean/bin/repobrain --version
-          clean/bin/repobrain analyze sample
-          test -s sample/repobrain-output/repobrain-context.md
+          clean/bin/repodossier --version
+          clean/bin/repodossier analyze sample
+          test -s sample/repodossier-output/repodossier-context.md

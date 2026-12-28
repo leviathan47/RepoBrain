@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 from typing import Iterable
 
-from repobrain.analyzers.source_utils import (
+from repodossier.analyzers.source_utils import (
     SOURCE_SUFFIXES,
     is_test_name,
     name_words,

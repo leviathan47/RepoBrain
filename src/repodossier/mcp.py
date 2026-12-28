@@ -11,14 +11,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import BinaryIO
 
-from repobrain import __version__
-from repobrain.core.analyzer import analyze_repository
-from repobrain.core.config import AnalysisConfig
-from repobrain.generators.changes import render_impact
-from repobrain.generators.reports import render_context
-from repobrain.gitio import GitUnavailable
-from repobrain.graph.imports import build_import_graph
-from repobrain.impact import analyze_impact, select_tests, trace_dependents, unread_folders
+from repodossier import __version__
+from repodossier.core.analyzer import analyze_repository
+from repodossier.core.config import AnalysisConfig
+from repodossier.generators.changes import render_impact
+from repodossier.generators.reports import render_context
+from repodossier.gitio import GitUnavailable
+from repodossier.graph.imports import build_import_graph
+from repodossier.impact import analyze_impact, select_tests, trace_dependents, unread_folders
 
 
 MODERN_VERSIONS = ("2026-07-28",)
@@ -174,7 +174,7 @@ class Server:
         report, graph = self._analysis()
         name = path.replace("\\", "/").removeprefix("./")
         if name not in set(report["files"]):
-            raise ToolError(f"{path} is not a file that RepoBrain read. Use find_files to look for it.")
+            raise ToolError(f"{path} is not a file that RepoDossier read. Use find_files to look for it.")
         target = Path(name)
         affected = trace_dependents(graph, [target], max_depth=3)
         tests, _ = select_tests([Path(item) for item in report["files"]], [target], affected)
@@ -209,7 +209,7 @@ def serve(root: Path, source: BinaryIO, target: BinaryIO, config: AnalysisConfig
 
 
 def _server_info() -> dict:
-    return {"name": "repobrain", "version": __version__}
+    return {"name": "repodossier", "version": __version__}
 
 
 def _error(identifier: object, code: int, message: str, data: dict | None = None) -> dict:

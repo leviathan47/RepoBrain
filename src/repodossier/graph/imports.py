@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
-from repobrain.analyzers.source_utils import read_source_file
-from repobrain.graph.javascript import JavaScriptResolver, javascript_imports
-from repobrain.graph.python import PythonResolver, python_imports
+from repodossier.analyzers.source_utils import read_source_file
+from repodossier.graph.javascript import JavaScriptResolver, javascript_imports
+from repodossier.graph.python import PythonResolver, python_imports
 
 
 _JAVASCRIPT_SUFFIXES = {

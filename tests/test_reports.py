@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from repobrain.core.analyzer import analyze_repository
-from repobrain.core.config import AnalysisConfig
-from repobrain.generators.reports import render_context, render_markdown_report, write_reports
+from repodossier.core.analyzer import analyze_repository
+from repodossier.core.config import AnalysisConfig
+from repodossier.generators.reports import render_context, render_markdown_report, write_reports
 
 
 def test_analysis_and_reports_are_structured_and_local(tmp_path: Path):
@@ -18,15 +18,15 @@ def test_analysis_and_reports_are_structured_and_local(tmp_path: Path):
 
     report = analyze_repository(tmp_path, AnalysisConfig(exclude=("output/**",)))
     written = write_reports(report, output)
-    json_report = json.loads((output / "repobrain-report.json").read_text(encoding="utf-8"))
-    context = (output / "repobrain-context.md").read_text(encoding="utf-8")
+    json_report = json.loads((output / "repodossier-report.json").read_text(encoding="utf-8"))
+    context = (output / "repodossier-context.md").read_text(encoding="utf-8")
 
     assert report["summary"]["secret_files_excluded"] == 1
     assert json_report["entry_points"][0]["path"] == "main.py"
     assert {path.name for path in written} == {
-        "repobrain-report.json",
-        "repobrain-report.md",
-        "repobrain-context.md",
+        "repodossier-report.json",
+        "repodossier-report.md",
+        "repodossier-context.md",
         "project-structure.md",
         "important-files.md",
         "dependencies.md",
@@ -63,8 +63,8 @@ def test_format_selects_main_report_output(tmp_path: Path):
 
     outputs = write_reports(report, tmp_path / "out", output_format="json")
 
-    assert (tmp_path / "out" / "repobrain-report.json").exists()
-    assert not (tmp_path / "out" / "repobrain-report.md").exists()
+    assert (tmp_path / "out" / "repodossier-report.json").exists()
+    assert not (tmp_path / "out" / "repodossier-report.md").exists()
     assert len(outputs) == 5
 
 

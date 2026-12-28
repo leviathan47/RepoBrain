@@ -1,6 +1,6 @@
 """Markdown for change reports and scan comparisons."""
 
-from repobrain.generators.reports import _code
+from repodossier.generators.reports import _code
 
 
 _LIMIT = 20

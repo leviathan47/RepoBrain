@@ -127,7 +127,7 @@ def render_markdown_report(report: dict) -> str:
     languages = report["languages"]["languages"]
     architecture = report["architecture"]
     lines = [
-        f"# RepoBrain report: {_code(project['name'])}",
+        f"# RepoDossier report: {_code(project['name'])}",
         "",
         project["summary"],
         "",
@@ -253,7 +253,7 @@ def render_markdown_report(report: dict) -> str:
             "",
             "## Privacy and scope",
             "",
-            "Analysis runs locally. RepoBrain did not execute project code or upload source files. "
+            "Analysis runs locally. RepoDossier did not execute project code or upload source files. "
             "Likely secret files, oversized files, and symlinks were excluded. "
             "Architecture and entry-point findings are static heuristics, not a complete "
             "understanding of runtime behavior.",
@@ -372,7 +372,7 @@ def _short_context(report: dict, max_chars: int) -> str:
     closing = [
         "",
         "Only static structural evidence is summarized here, and long lists are "
-        "shortened. See repobrain-report.md or repobrain-report.json for the rest.",
+        "shortened. See repodossier-report.md or repodossier-report.json for the rest.",
         "",
     ]
     sections = [
@@ -413,14 +413,14 @@ def write_reports(
     output_dir.mkdir(parents=True, exist_ok=True)
     outputs = {}
     if output_format in {"json", "both"}:
-        outputs["repobrain-report.json"] = json.dumps(
+        outputs["repodossier-report.json"] = json.dumps(
             report,
             indent=2,
             ensure_ascii=False,
         ) + "\n"
     if output_format in {"markdown", "both"}:
-        outputs["repobrain-report.md"] = render_markdown_report(report) + "\n"
-    outputs["repobrain-context.md"] = render_context(report, max_context_chars)
+        outputs["repodossier-report.md"] = render_markdown_report(report) + "\n"
+    outputs["repodossier-context.md"] = render_context(report, max_context_chars)
     outputs["project-structure.md"] = render_project_structure(report)
     outputs["important-files.md"] = render_important_files(report)
     outputs["dependencies.md"] = render_dependencies(report)

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from repobrain import __version__
-from repobrain.cli import main
+from repodossier import __version__
+from repodossier.cli import main
 
 
 def test_cli_analyze_writes_reports(tmp_path: Path, capsys):
@@ -34,10 +34,10 @@ def test_cli_analyze_writes_reports(tmp_path: Path, capsys):
     captured = capsys.readouterr()
     assert exit_code == 0
     assert "Analysis complete" in captured.err
-    parsed = json.loads((output / "repobrain-report.json").read_text(encoding="utf-8"))
+    parsed = json.loads((output / "repodossier-report.json").read_text(encoding="utf-8"))
     assert parsed["entry_points"][0]["path"] == "main.py"
-    assert (output / "repobrain-context.md").exists()
-    assert not (output / "repobrain-report.md").exists()
+    assert (output / "repodossier-context.md").exists()
+    assert not (output / "repodossier-report.md").exists()
 
 
 def test_cli_returns_clear_error_for_invalid_directory(tmp_path: Path, capsys):
@@ -56,7 +56,7 @@ def test_cli_help_and_version(capsys):
     with pytest.raises(SystemExit) as version_exit:
         main(["--version"])
     assert version_exit.value.code == 0
-    assert f"repobrain {__version__}" in capsys.readouterr().out
+    assert f"repodossier {__version__}" in capsys.readouterr().out
 
 
 def test_cli_respects_excludes_and_file_size_limits(tmp_path: Path):
@@ -81,7 +81,7 @@ def test_cli_respects_excludes_and_file_size_limits(tmp_path: Path):
         )
         == 0
     )
-    report = json.loads((output / "repobrain-report.json").read_text(encoding="utf-8"))
+    report = json.loads((output / "repodossier-report.json").read_text(encoding="utf-8"))
     assert report["files"] == []
 
 
@@ -92,21 +92,21 @@ def test_cli_excludes_reports_when_output_is_repository_root(tmp_path: Path):
     assert main(["analyze", str(tmp_path), "--output", str(tmp_path)]) == 0
 
     report = json.loads(
-        (tmp_path / "repobrain-report.json").read_text(encoding="utf-8")
+        (tmp_path / "repodossier-report.json").read_text(encoding="utf-8")
     )
-    assert "repobrain-report.json" not in report["files"]
+    assert "repodossier-report.json" not in report["files"]
 
 
 def test_module_entry_point_reports_version():
     result = subprocess.run(
-        [sys.executable, "-m", "repobrain", "--version"],
+        [sys.executable, "-m", "repodossier", "--version"],
         capture_output=True,
         text=True,
         check=False,
     )
 
     assert result.returncode == 0
-    assert f"repobrain {__version__}" in result.stdout
+    assert f"repodossier {__version__}" in result.stdout
 
 
 def test_cli_uses_default_output_directory(tmp_path: Path):
@@ -114,4 +114,4 @@ def test_cli_uses_default_output_directory(tmp_path: Path):
 
     assert main(["analyze", str(tmp_path)]) == 0
 
-    assert (tmp_path / "repobrain-output" / "repobrain-report.json").exists()
+    assert (tmp_path / "repodossier-output" / "repodossier-report.json").exists()

@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 # A repository's own settings can name programs for Git to run. These options
-# override every setting that could do so for the commands RepoBrain uses.
+# override every setting that could do so for the commands RepoDossier uses.
 _SAFE_OPTIONS = (
     "--no-pager",
     "--no-optional-locks",

@@ -1,6 +1,6 @@
-# Contributing to RepoBrain
+# Contributing to RepoDossier
 
-Thanks for helping improve RepoBrain. Contributions should preserve its
+Thanks for helping improve RepoDossier. Contributions should preserve its
 local-first privacy model: do not add network upload behavior, execute scanned
 project code, or include repository file contents in generated reports.
 

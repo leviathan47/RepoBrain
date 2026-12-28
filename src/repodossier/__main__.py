@@ -1,4 +1,4 @@
-from repobrain.cli import main
+from repodossier.cli import main
 
 
 if __name__ == "__main__":

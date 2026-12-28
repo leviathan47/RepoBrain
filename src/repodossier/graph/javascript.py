@@ -4,7 +4,7 @@ from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from repobrain.graph.packages import Workspaces, built_source_candidates, load_json
+from repodossier.graph.packages import Workspaces, built_source_candidates, load_json
 
 
 # Comments and other strings are matched first so text inside them is ignored.

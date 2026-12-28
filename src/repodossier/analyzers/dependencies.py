@@ -9,8 +9,8 @@ from typing import Iterable
 
 from pathspec import GitIgnoreSpec
 
-from repobrain.core.privacy import is_likely_secret_file
-from repobrain.core.privacy import sanitize_metadata
+from repodossier.core.privacy import is_likely_secret_file
+from repodossier.core.privacy import sanitize_metadata
 
 
 logger = logging.getLogger(__name__)

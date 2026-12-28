@@ -1,7 +1,7 @@
 import json
 import pytest
 
-from repobrain.analyzers.dependencies import detect_dependencies
+from repodossier.analyzers.dependencies import detect_dependencies
 
 
 def test_detect_python_requirements(tmp_path):

@@ -6,16 +6,16 @@ from pathlib import Path
 
 from rich.console import Console
 
-from repobrain import __version__
-from repobrain.compare import compare_reports, load_report
-from repobrain.core.analyzer import analyze_repository
-from repobrain.core.config import AnalysisConfig
-from repobrain.core.logging_config import configure_logging
-from repobrain.generators.changes import render_comparison, render_impact
-from repobrain.generators.reports import write_reports
-from repobrain.gitio import GitUnavailable
-from repobrain.impact import analyze_impact
-from repobrain.mcp import serve
+from repodossier import __version__
+from repodossier.compare import compare_reports, load_report
+from repodossier.core.analyzer import analyze_repository
+from repodossier.core.config import AnalysisConfig
+from repodossier.core.logging_config import configure_logging
+from repodossier.generators.changes import render_comparison, render_impact
+from repodossier.generators.reports import write_reports
+from repodossier.gitio import GitUnavailable
+from repodossier.impact import analyze_impact
+from repodossier.mcp import serve
 
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="repobrain",
+        prog="repodossier",
         description="Understand a repository locally and generate AI-ready context.",
     )
     parser.add_argument(
@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument(
         "--output",
         type=Path,
-        help="Output directory (default: <repository>/repobrain-output).",
+        help="Output directory (default: <repository>/repodossier-output).",
     )
     analyze.add_argument(
         "--format",
@@ -108,8 +108,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_scan_options(impact)
 
     compare = subparsers.add_parser("compare", help="Compare two JSON reports of the same repository.")
-    compare.add_argument("old", type=Path, help="Earlier repobrain-report.json.")
-    compare.add_argument("new", type=Path, help="Later repobrain-report.json.")
+    compare.add_argument("old", type=Path, help="Earlier repodossier-report.json.")
+    compare.add_argument("new", type=Path, help="Later repodossier-report.json.")
     compare.add_argument("--format", choices=("markdown", "json"), default="markdown")
 
     server = subparsers.add_parser(
@@ -148,7 +148,7 @@ def _run_query(args: argparse.Namespace) -> int:
     root = args.directory.expanduser().resolve()
     if not root.is_dir():
         raise NotADirectoryError(f"Not a directory: {root}")
-    config = AnalysisConfig(exclude=("/repobrain-output/", *args.exclude))
+    config = AnalysisConfig(exclude=("/repodossier-output/", *args.exclude))
     if args.command == "mcp":
         serve(root, sys.stdin.buffer, sys.stdout.buffer, config)
         return 0
@@ -176,9 +176,9 @@ def _exclude_output_directory(
     if relative_output == Path("."):
         patterns.extend(
             (
-                "repobrain-report.json",
-                "repobrain-report.md",
-                "repobrain-context.md",
+                "repodossier-report.json",
+                "repodossier-report.md",
+                "repodossier-context.md",
                 "project-structure.md",
                 "important-files.md",
                 "dependencies.md",
@@ -202,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         output_dir = (
             args.output.expanduser().resolve()
             if args.output is not None
-            else root / "repobrain-output"
+            else root / "repodossier-output"
         )
         config = AnalysisConfig(
             max_file_size=args.max_file_size,

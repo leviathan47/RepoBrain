@@ -5,15 +5,15 @@ import tempfile
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 
-from repobrain.analyzers.dependencies import detect_dependencies
-from repobrain.analyzers.entry_points import detect_entry_points
-from repobrain.analyzers.source_utils import SOURCE_SUFFIXES, is_auxiliary_path, is_test_name, name_words
-from repobrain.compare import dependency_changes
-from repobrain.core.config import AnalysisConfig
-from repobrain.core.privacy import is_likely_secret_file, sanitize_metadata
-from repobrain.core.scanner import scan_repository_details
-from repobrain.gitio import GitRepository
-from repobrain.graph.imports import ImportGraph, build_import_graph
+from repodossier.analyzers.dependencies import detect_dependencies
+from repodossier.analyzers.entry_points import detect_entry_points
+from repodossier.analyzers.source_utils import SOURCE_SUFFIXES, is_auxiliary_path, is_test_name, name_words
+from repodossier.compare import dependency_changes
+from repodossier.core.config import AnalysisConfig
+from repodossier.core.privacy import is_likely_secret_file, sanitize_metadata
+from repodossier.core.scanner import scan_repository_details
+from repodossier.gitio import GitRepository
+from repodossier.graph.imports import ImportGraph, build_import_graph
 
 
 _STATUSES = {"A": "added", "M": "modified", "D": "deleted", "R": "renamed", "C": "added", "T": "modified"}

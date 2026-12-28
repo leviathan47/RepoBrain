@@ -3,7 +3,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from repobrain.core.privacy import is_likely_secret_file
+from repodossier.core.privacy import is_likely_secret_file
 
 
 logger = logging.getLogger(__name__)

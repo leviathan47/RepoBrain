@@ -1,4 +1,4 @@
-"""Replay past commits to see whether `repobrain impact` lists the tests that changed.
+"""Replay past commits to see whether `repodossier impact` lists the tests that changed.
 
 Usage: python benchmarks/tests_found.py CLONE [CLONE ...]
 
@@ -13,10 +13,10 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from repobrain.core.scanner import scan_repository_details
-from repobrain.gitio import GitRepository
-from repobrain.graph.imports import build_import_graph
-from repobrain.impact import _LINKED_SUFFIXES, is_test_file, read_shared_history, select_tests, trace_dependents
+from repodossier.core.scanner import scan_repository_details
+from repodossier.gitio import GitRepository
+from repodossier.graph.imports import build_import_graph
+from repodossier.impact import _LINKED_SUFFIXES, is_test_file, read_shared_history, select_tests, trace_dependents
 
 
 COMMITS = 50

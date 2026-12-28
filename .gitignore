@@ -222,11 +222,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# RepoBrain outputs and sensitive local state
+# RepoDossier outputs and sensitive local state
+repodossier-output/
 repobrain-output/
-repobrain-report.json
-repobrain-report.md
-repobrain-context.md
+repodossier-report.json
+repodossier-report.md
+repodossier-context.md
 project-structure.md
 important-files.md
 dependencies.md
