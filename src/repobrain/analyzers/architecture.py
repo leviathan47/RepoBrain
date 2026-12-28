@@ -2,27 +2,24 @@ import re
 from pathlib import Path
 from typing import Iterable
 
-from repobrain.analyzers.source_utils import read_source_file
+from repobrain.analyzers.source_utils import (
+    SOURCE_SUFFIXES,
+    is_test_name,
+    name_words,
+    read_source_file,
+)
 
 
-_SOURCE_SUFFIXES = {
-    ".c",
-    ".cc",
-    ".cpp",
-    ".cs",
-    ".go",
-    ".h",
-    ".java",
-    ".js",
-    ".jsx",
-    ".kt",
-    ".php",
-    ".py",
-    ".rb",
-    ".rs",
-    ".ts",
-    ".tsx",
+_DATABASE_WORDS = {
+    "database",
+    "databases",
+    "db",
+    "migration",
+    "migrations",
+    "schema",
+    "schemas",
 }
+_DOCUMENT_SUFFIXES = {".adoc", ".md", ".mdx", ".rst", ".txt"}
 _LAYERS = {
     "api": {"api", "apis", "route", "routes", "controller", "controllers", "endpoint"},
     "service": {"service", "services", "usecase", "usecases"},
@@ -48,7 +45,7 @@ def analyze_architecture(
     file_paths = sorted({Path(path) for path in files})
     directory_paths = sorted({Path(path) for path in directories})
     source_files = [
-        path for path in file_paths if path.suffix.lower() in _SOURCE_SUFFIXES
+        path for path in file_paths if path.suffix.lower() in SOURCE_SUFFIXES
     ]
     source_roots = {
         path.parts[0]
@@ -65,6 +62,7 @@ def analyze_architecture(
             and path.parts[0].lower() not in {"tests", "test", "docs"}
         }
 
+    known_files = set(file_paths)
     modules = []
     for file_path in file_paths:
         if file_path.name == "__init__.py":
@@ -72,7 +70,7 @@ def analyze_architecture(
     modules.extend(
         directory.as_posix()
         for directory in directory_paths
-        if (directory / "index.js") in file_paths or (directory / "index.ts") in file_paths
+        if (directory / "index.js") in known_files or (directory / "index.ts") in known_files
     )
 
     layer_directories: dict[str, list[str]] = {}
@@ -98,7 +96,7 @@ def analyze_architecture(
     test_directories = [
         path.as_posix()
         for path in directory_paths
-        if any(token in part.lower() for part in path.parts for token in ("test", "spec"))
+        if any(is_test_name(part) for part in path.parts)
     ]
     configuration_paths = sorted(
         {Path(path).as_posix() for path in configuration_files}
@@ -106,10 +104,8 @@ def analyze_architecture(
     database_paths = sorted(
         path.as_posix()
         for path in file_paths
-        if any(
-            token in path.as_posix().lower()
-            for token in ("migration", "schema", "database", "db/")
-        )
+        if path.suffix.lower() not in _DOCUMENT_SUFFIXES
+        and any(name_words(part) & _DATABASE_WORDS for part in path.parts)
     )
     database_paths.extend(
         path.as_posix()

@@ -22,7 +22,8 @@
   real repository feedback.
 - Improve secret detection for content-only credentials without copying
   source text into generated artifacts.
-- Add performance benchmarks and streaming/summary modes for very large
+- Compare a coding agent with and without the generated context.
+- Extend `benchmarks/run.py` and add streaming/summary modes for very large
   repositories.
 - Consider structured configuration files and plugin interfaces only when
   concrete use cases justify them.

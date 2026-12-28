@@ -161,3 +161,14 @@ def test_scanner_reports_inaccessible_directories(tmp_path: Path, monkeypatch):
     assert Path("visible.py") in result.files
     assert Path("restricted/hidden.py") not in result.files
     assert result.inaccessible_paths == [Path("restricted")]
+
+def test_scanner_identifies_requirement_variants_as_manifests(tmp_path: Path):
+    for name in ("requirements-dev.txt", "requirements.txt", "requirements-secrets.txt"):
+        (tmp_path / name).write_text("pytest\n", encoding="utf-8")
+
+    result = scan_repository_details(tmp_path)
+
+    assert result.manifest_files == [
+        Path("requirements-dev.txt"),
+        Path("requirements.txt"),
+    ]

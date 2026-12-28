@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from repobrain.core.analyzer import analyze_repository
 from repobrain.core.config import AnalysisConfig
-from repobrain.generators.reports import render_context, write_reports
+from repobrain.generators.reports import render_context, render_markdown_report, write_reports
 
 
 def test_analysis_and_reports_are_structured_and_local(tmp_path: Path):
@@ -80,3 +82,72 @@ def test_reports_do_not_copy_secret_literals_from_source(tmp_path: Path):
 
     assert token not in serialized
     assert token not in context
+
+
+def _large_repository(root: Path) -> None:
+    for index in range(150):
+        directory = root / "src" / "routes" / f"feature-number-{index:03}"
+        directory.mkdir(parents=True)
+        (directory / "controller.ts").write_text("export {}\n", encoding="utf-8")
+        (directory / "settings.yaml").write_text("a: 1\n", encoding="utf-8")
+    (root / "main.py").write_text(
+        "if __name__ == '__main__':\n    run()\n", encoding="utf-8"
+    )
+
+
+@pytest.mark.parametrize("limit", [2_000, 4_000, 12_000])
+def test_context_keeps_entry_points_and_start_here_when_shortened(
+    tmp_path: Path, limit: int
+):
+    _large_repository(tmp_path)
+
+    context = render_context(analyze_repository(tmp_path), limit)
+
+    assert len(context) <= limit
+    entries = context.split("## Entry points")[1].split("##")[0]
+    start = context.split("## Start here")[1].split("##")[0]
+    assert "`main.py`" in entries
+    assert "`main.py`" in start
+    assert "more in the full report" in context
+
+
+def test_report_states_import_coverage_and_excluded_files(tmp_path: Path):
+    (tmp_path / "a.ts").write_text("", encoding="utf-8")
+    (tmp_path / "main.ts").write_text("import './a'\nimport './gone'\n", encoding="utf-8")
+    (tmp_path / "generateSecret.ts").write_text("do-not-copy", encoding="utf-8")
+
+    report = analyze_repository(tmp_path)
+    markdown = render_markdown_report(report)
+
+    assert report["schema_version"] == "1.1"
+    assert report["import_analysis"]["coverage"] == 0.5
+    assert report["excluded_paths"]["secret_like"] == ["generateSecret.ts"]
+    assert "1 of 2 local imports (50%)" in markdown
+    assert "generateSecret.ts" in markdown
+    assert "do-not-copy" not in json.dumps(report) + markdown
+
+
+def test_version_1_0_report_keys_are_kept(tmp_path: Path):
+    report = analyze_repository(tmp_path)
+
+    assert {
+        "schema_version", "project", "summary", "files", "directories",
+        "manifest_files", "configuration_files", "languages", "dependencies",
+        "entry_points", "architecture", "important_files", "importance_scoring",
+        "project_structure",
+    } <= set(report)
+
+
+def test_summary_ignores_frameworks_used_only_in_examples(tmp_path: Path):
+    for name, framework in (("web", "react"), ("examples/demo", "vue")):
+        directory = tmp_path / name
+        directory.mkdir(parents=True)
+        (directory / "package.json").write_text(
+            json.dumps({"dependencies": {framework: "1"}}), encoding="utf-8"
+        )
+
+    report = analyze_repository(tmp_path)
+
+    assert "React application" in report["project"]["summary"]
+    assert "Vue" not in report["project"]["summary"]
+    assert {f["name"] for f in report["dependencies"]["frameworks"]} == {"React", "Vue"}

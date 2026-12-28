@@ -220,7 +220,10 @@ def scan_repository_details(
                 lower_name = entry.name.lower()
                 if entry.name in MANIFEST_FILENAMES or lower_name in {
                     name.lower() for name in MANIFEST_FILENAMES
-                }:
+                } or (
+                    lower_name.startswith("requirements")
+                    and lower_name.endswith(".txt")
+                ):
                     result.manifest_files.append(relative_path)
                 if (
                     entry.name in CONFIG_FILENAMES
