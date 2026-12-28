@@ -1,20 +1,12 @@
-import re
 from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
 from repobrain.analyzers.entry_points import detect_entry_points
-from repobrain.analyzers.source_utils import SOURCE_SUFFIXES, read_source_file
+from repobrain.analyzers.source_utils import SOURCE_SUFFIXES, is_auxiliary_path
+from repobrain.graph.imports import ImportGraph, build_import_graph
 
 
-_PYTHON_IMPORT = re.compile(
-    r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))",
-    re.MULTILINE,
-)
-_JS_IMPORT = re.compile(
-    r"(?:from\s*|require\s*\()\s*['\"](\.[^'\"]+)['\"]"
-)
-_RESOLVABLE_SUFFIXES = (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
 IMPORTANCE_SCORING_MODEL = {
     "entry_point": 35,
     "dependency_manifest": 20,
@@ -28,58 +20,6 @@ IMPORTANCE_SCORING_MODEL = {
 }
 
 
-def _local_imports(
-    root: Path,
-    files: list[Path],
-) -> Counter[Path]:
-    paths = set(files)
-    references: Counter[Path] = Counter()
-    module_targets: dict[str, Path] = {}
-    for path in files:
-        if path.suffix.lower() == ".py":
-            module = path.with_suffix("").as_posix().replace("/", ".")
-            module_targets[module] = path
-            if path.name == "__init__.py":
-                module_targets[path.parent.as_posix().replace("/", ".")] = path
-
-    def resolve_candidate(candidate: Path) -> Path | None:
-        for suffix in ("", *_RESOLVABLE_SUFFIXES):
-            with_suffix = candidate if not suffix else Path(f"{candidate}{suffix}")
-            if with_suffix in paths:
-                return with_suffix
-        for suffix in _RESOLVABLE_SUFFIXES:
-            index_file = candidate / f"index{suffix}"
-            if index_file in paths:
-                return index_file
-        return None
-
-    for importer in files:
-        content = read_source_file(root, importer)
-        if content is None:
-            continue
-        imported_paths = set()
-        if importer.suffix.lower() == ".py":
-            for module in _PYTHON_IMPORT.findall(content):
-                name = next((part for part in module if part), "")
-                target = module_targets.get(name)
-                if target is None:
-                    for known_module, known_path in module_targets.items():
-                        if name.startswith(f"{known_module}."):
-                            target = known_path
-                            break
-                if target:
-                    imported_paths.add(target)
-        elif importer.suffix.lower() in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"}:
-            for specifier in _JS_IMPORT.findall(content):
-                target = resolve_candidate(importer.parent / specifier)
-                if target:
-                    imported_paths.add(target)
-        for target in imported_paths:
-            if target != importer:
-                references[target] += 1
-    return references
-
-
 def score_important_files(
     root: Path,
     files: Iterable[Path],
@@ -87,6 +27,7 @@ def score_important_files(
     manifest_files: Iterable[Path] = (),
     configuration_files: Iterable[Path] = (),
     max_files: int = 25,
+    import_graph: ImportGraph | None = None,
 ) -> list[dict]:
     root = Path(root).resolve()
     file_paths = sorted({Path(path) for path in files})
@@ -98,16 +39,20 @@ def score_important_files(
     entry_scores = {item["path"]: item["confidence"] for item in entry_points}
     manifest_set = {Path(path) for path in manifest_files}
     config_set = {Path(path) for path in configuration_files}
-    references = _local_imports(
-        root,
-        [path for path in file_paths if path.suffix.lower() in SOURCE_SUFFIXES],
+    if import_graph is None:
+        import_graph = build_import_graph(root, file_paths)
+    references = Counter(
+        edge.target
+        for edge in import_graph.edges
+        if edge.target.suffix.lower() in SOURCE_SUFFIXES
     )
 
     scored = []
     for path in file_paths:
         score = 0
         reasons = []
-        if path.as_posix() in entry_scores:
+        # Starting a fixture or example says little about the application itself.
+        if path.as_posix() in entry_scores and not is_auxiliary_path(path):
             score += IMPORTANCE_SCORING_MODEL["entry_point"]
             reasons.append("Likely application entry point")
         if path in manifest_set:
@@ -154,5 +99,10 @@ def score_important_files(
 
     return sorted(
         scored,
-        key=lambda item: (-item["score"], item["path"]),
+        key=lambda item: (
+            -item["score"],
+            is_auxiliary_path(Path(item["path"])),
+            -item["referenced_by_count"],
+            item["path"],
+        ),
     )[:max_files]

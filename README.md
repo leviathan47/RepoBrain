@@ -16,8 +16,13 @@ code.
 - Detects languages, manifests, configuration files, and likely secret files.
 - Analyzes supported dependency manifests and identifies selected frameworks
   and major libraries.
-- Finds likely application entry points using both filenames and static
-  evidence in source files or package metadata.
+- Finds likely application entry points using filenames, static evidence in
+  source files, `package.json` start scripts and commands, and `pyproject.toml`
+  scripts, including nested packages. Entry points in tests, examples and
+  fixtures are marked and listed last.
+- Follows local imports in Python, JavaScript and TypeScript, including
+  workspace packages and `tsconfig.json` aliases, and reports how many it could
+  not match to a file.
 - Reports architecture signals such as source modules, layers, routes, tests,
   database indicators, and infrastructure files.
 - Scores important files with a transparent, deterministic scoring model.
@@ -160,7 +165,8 @@ dependency is still listed when the manifest format is supported.
   files, `.ssh`, and `.aws`) are excluded before content analysis. Credentials
   in dependency metadata are redacted from generated reports.
 - Reports contain paths and static structural findings, not copied source
-  contents. The selected repository's absolute path is not written into the
+  contents. The paths of excluded secret-like files are listed so you can see
+  what was skipped; their contents are never read. The selected repository's absolute path is not written into the
   reports.
 
 Filename-based secret detection is necessarily heuristic: a credential hidden
@@ -174,9 +180,14 @@ repositories and review generated reports before sharing them.
   generated code, or every framework convention.
 - Dependency support covers common manifest formats but not every ecosystem,
   workspace layout, or conditional dependency declaration.
-- Import centrality currently resolves Python imports and relative
-  JavaScript/TypeScript imports; other languages receive filename, manifest,
-  and directory-based scoring only.
+- Imports are followed for Python, JavaScript and TypeScript only. Generated
+  files, aliases defined only in bundler settings, and dynamic import paths are
+  not followed. Imports recognized as local but not matched are counted in the
+  report as unresolved. Other languages receive filename, manifest, and
+  directory-based scoring only.
+- Ruby entry points, and commands without a file extension, are not detected.
+- Startup code quoted in a docstring or comment can still be reported as an
+  entry point.
 - Purpose summaries are intentionally conservative. RepoBrain does not copy
   README or source prose into AI context, so repositories with no recognizable
   stack may have an undetermined purpose.

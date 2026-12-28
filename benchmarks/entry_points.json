@@ -1,0 +1,76 @@
+{
+  "definition": "Source files started directly to run an application, service or command that the repository ships. Tests, examples, fixtures, documentation and maintenance scripts do not count. Debatable files are listed as ignored and never scored.",
+  "labelled_by": "Claude, from manifests and startup code, before the Milestone 1 changes were written. Not yet checked by a person.",
+  "repositories": [
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "entry_points": [
+        "backend/app/main.py",
+        "frontend/src/main.tsx"
+      ],
+      "ignored": [
+        "backend/app/initial_data.py"
+      ]
+    },
+    {
+      "repository": "pallets/flask",
+      "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+      "entry_points": [
+        "src/flask/__main__.py",
+        "src/flask/cli.py"
+      ],
+      "ignored": []
+    },
+    {
+      "repository": "django/django",
+      "commit": "7f097d7c2c20b1cd09754ee737665317f1ccb17e",
+      "entry_points": [
+        "django/__main__.py",
+        "django/core/management/__init__.py"
+      ],
+      "ignored": []
+    },
+    {
+      "repository": "usememos/memos",
+      "commit": "d1603176233d7fcb8c23177930d548de17608e00",
+      "entry_points": [
+        "cmd/memos/main.go",
+        "web/src/main.tsx"
+      ],
+      "ignored": []
+    },
+    {
+      "repository": "calcom/cal.com",
+      "commit": "f54cedca20f59de526c432f06d26e26ecd71b9ee",
+      "entry_points": [
+        "apps/api/index.js",
+        "apps/api/v2/src/main.ts",
+        "packages/app-store-cli/src/cli.tsx",
+        "packages/prisma/run-enum-generator.js"
+      ],
+      "ignored": [
+        "apps/api/v2/src/modules/slots/slots-2024-04-15/workers/slots.worker.ts"
+      ]
+    },
+    {
+      "repository": "vercel/turborepo",
+      "commit": "80b17ab44407b569193560530ea305490e74e9c7",
+      "entry_points": [
+        "crates/turbo/src/main.rs",
+        "crates/turborepo-lsp/src/main.rs",
+        "packages/turbo/bin/turbo",
+        "packages/create-turbo/src/cli.ts",
+        "packages/turbo-codemod/src/cli.ts",
+        "packages/turbo-gen/src/cli.ts",
+        "packages/turbo-ignore/src/cli.ts",
+        "packages/turbo-releaser/src/index.ts",
+        "packages/turbo-workspaces/src/cli.ts"
+      ],
+      "ignored": [
+        "crates/turborepo-schema-gen/src/main.rs",
+        "crates/turborepo-vercel-api-mock/src/main.rs"
+      ]
+    }
+  ]
+}

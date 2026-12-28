@@ -40,3 +40,29 @@ def test_architecture_reports_dependency_database_evidence(tmp_path: Path):
     )
 
     assert result["database_indicators"] == ["dependency:sqlalchemy"]
+
+
+def test_test_directories_need_a_whole_word(tmp_path: Path):
+    directories = ["latest", "respect", "inspector", "tests", "api-tests", "MyApp.Tests", "e2e"]
+
+    result = analyze_architecture(tmp_path, [], [Path(name) for name in directories])
+
+    assert result["test_directories"] == ["MyApp.Tests", "api-tests", "e2e", "tests"]
+
+
+def test_database_indicators_ignore_documents_and_partial_words(tmp_path: Path):
+    files = [
+        "docs/schema-notes.md",
+        "src/databaseless.py",
+        "app/migrations/0001_initial.py",
+        "prisma/schema.prisma",
+        "src/db/client.ts",
+    ]
+
+    result = analyze_architecture(tmp_path, [Path(name) for name in files])
+
+    assert result["database_indicators"] == [
+        "app/migrations/0001_initial.py",
+        "prisma/schema.prisma",
+        "src/db/client.ts",
+    ]
