@@ -18,7 +18,7 @@ from repobrain.generators.changes import render_impact
 from repobrain.generators.reports import render_context
 from repobrain.gitio import GitUnavailable
 from repobrain.graph.imports import build_import_graph
-from repobrain.impact import analyze_impact, select_tests, trace_dependents
+from repobrain.impact import analyze_impact, select_tests, trace_dependents, unread_folders
 
 
 MODERN_VERSIONS = ("2026-07-28",)
@@ -186,7 +186,9 @@ class Server:
              [f"{u.specifier} (line {u.line})" for u in graph.unresolved if u.source == target]),
         ]
         text = "\n\n".join(f"{title}:\n{_lines(items) or 'None found'}" for title, items in parts)
-        return f"{text}\n\nFiles within 3 import steps: {len(affected)}"
+        folders = report["excluded_paths"]["secret_like_directories"]
+        note = f"\n\n{unread_folders(folders)}" if folders else ""
+        return f"{text}\n\nFiles within 3 import steps: {len(affected)}{note}"
 
     def _change_impact(self, base: str = "HEAD") -> str:
         return render_impact(analyze_impact(self.root, base or "HEAD", self.config))

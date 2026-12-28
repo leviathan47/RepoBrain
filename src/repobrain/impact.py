@@ -82,6 +82,9 @@ def analyze_impact(
     })
 
     unknowns = []
+    folders = [path.as_posix() for path in scan.excluded_secret_directories]
+    if folders:
+        unknowns.append(f"{unread_folders(folders)} Search them yourself for links to the changed files.")
     if skipped:
         unknowns.append(f"{_count(skipped, 'changed file')} not read: ignored, too large or possibly secret.")
     if unresolved:
@@ -109,6 +112,12 @@ def analyze_impact(
         "max_depth": max_depth,
     }
     return _clean(report)
+
+
+def unread_folders(folders: list[str]) -> str:
+    """Say which folders were skipped because their name suggests secrets."""
+    shown = ", ".join(folders[:5]) + (f" and {len(folders) - 5} more" if len(folders) > 5 else "")
+    return f"These folders were not read, because their names suggest passwords or keys: {shown}."
 
 
 def trace_dependents(graph: ImportGraph, changed: list[Path], max_depth: int) -> list[dict]:
@@ -221,18 +230,23 @@ def _broken_imports(root: Path, files: list[Path], gone: dict, graph: ImportGrap
     """Return imports that no longer resolve but did before a file went away."""
     if not gone or not graph.unresolved:
         return []
-    unresolved = {(item.source, item.line) for item in graph.unresolved}
-    sources = {item.source for item in graph.unresolved}
-    before = build_import_graph(root, files, missing=gone, only=sources)
-    return [
-        {
-            "path": edge.source.as_posix(), "line": edge.line, "imports": edge.target.as_posix(),
-            "moved_to": gone[edge.target].as_posix() if gone[edge.target] else None,
-            "status": "verified",
-        }
+    specifiers = {(item.source, item.line): item.specifier for item in graph.unresolved}
+    before = build_import_graph(root, files, missing=gone, only={item.source for item in graph.unresolved})
+    # The graph keeps one link for each pair of files, so find the other lines by their text.
+    targets = {
+        (edge.source, specifiers[edge.source, edge.line]): edge.target
         for edge in before.edges
-        if edge.target in gone and (edge.source, edge.line) in unresolved
-    ]
+        if edge.target in gone and (edge.source, edge.line) in specifiers
+    }
+    broken = []
+    for item in graph.unresolved:
+        target = targets.get((item.source, item.specifier))
+        if target:
+            broken.append({
+                "path": item.source.as_posix(), "line": item.line, "imports": target.as_posix(),
+                "moved_to": gone[target].as_posix() if gone[target] else None, "status": "verified",
+            })
+    return broken
 
 
 def _dependency_changes(root: Path, repository: GitRepository, start: str, changed: list[dict]) -> list[dict]:

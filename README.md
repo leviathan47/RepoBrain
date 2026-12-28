@@ -253,7 +253,10 @@ repositories and review generated reports before sharing them.
   directory-based scoring only.
 - `impact` follows imports, not behaviour. Changes that spread through an API,
   a database or configuration are not seen. When every test imports the whole
-  package, most tests are listed, with the most relevant first.
+  package, most tests are listed, with the most relevant first. Paths inside
+  `vi.mock()` or `jest.mock()` are not followed.
+- Folders whose name suggests secrets, such as `credentials`, are skipped even
+  when they hold ordinary code. Reports name them.
 - Ruby entry points, and commands without a file extension, are not detected.
 - Startup code quoted in a docstring or comment can still be reported as an
   entry point.

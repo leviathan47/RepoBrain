@@ -40,7 +40,11 @@ def _import_coverage(report: dict) -> list[str]:
 
 def _excluded_files(report: dict) -> list[str]:
     lines = []
-    for label, key in (("Secret-like name", "secret_like"), ("Too large", "oversized")):
+    for label, key in (
+        ("Secret-like name", "secret_like"),
+        ("Folder with a secret-like name", "secret_like_directories"),
+        ("Too large", "oversized"),
+    ):
         paths = report["excluded_paths"][key]
         lines.extend(f"- {label}: {_code(path)}" for path in paths[:10])
         if len(paths) > 10:

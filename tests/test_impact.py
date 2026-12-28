@@ -91,7 +91,7 @@ def test_tests_are_matched_by_name_and_gaps_are_not_called_untested(shop: Path):
 
 
 def test_deleted_and_renamed_files_show_broken_imports(shop: Path):
-    _commit(shop, {"src/shop/other.py": "from shop.tax import RATE\n"})
+    _commit(shop, {"src/shop/other.py": "from shop.tax import RATE\nfrom shop.tax import RATE as again\n"})
     (shop / "src/shop/tax.py").rename(shop / "src/shop/duty.py")
     (shop / "src/shop/price.py").unlink()
     _git(shop, "add", "-A")
@@ -103,6 +103,15 @@ def test_deleted_and_renamed_files_show_broken_imports(shop: Path):
         ("src/shop/main.py", "src/shop/price.py", None),
         ("tests/test_price.py", "src/shop/price.py", None),
     }
+
+
+def test_every_broken_line_is_listed(shop: Path):
+    _commit(shop, {"src/shop/other.py": "from shop.tax import RATE\n\nfrom shop.tax import RATE as again\n"})
+    (shop / "src/shop/tax.py").unlink()
+
+    broken = analyze_impact(shop)["broken_imports"]
+
+    assert [item["line"] for item in broken if item["path"] == "src/shop/other.py"] == [1, 3]
 
 
 def test_compares_a_branch_from_where_it_started(shop: Path):
@@ -148,6 +157,14 @@ def test_unclear_history_is_explained(shop: Path, tmp_path: Path):
         analyze_impact(shop, "--output=stolen")
     with pytest.raises(GitUnavailable, match="not the top folder"):
         analyze_impact(tmp_path)
+
+
+def test_skipped_folders_are_named(shop: Path):
+    _commit(shop, {"src/shop/credentials/store.py": "from shop.tax import RATE\n"})
+    _write(shop, {"src/shop/tax.py": "RATE = 2\n"})
+
+    assert "src/shop/credentials" in analyze_impact(shop)["unknowns"][0]
+    assert "src/shop/credentials" in _call(Server(shop), "file_connections", path="src/shop/tax.py")["content"][0]["text"]
 
 
 def test_secret_files_are_counted_but_not_named(shop: Path):
