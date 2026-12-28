@@ -68,6 +68,7 @@ class ScanResult:
     manifest_files: list[Path] = field(default_factory=list)
     configuration_files: list[Path] = field(default_factory=list)
     excluded_secret_files: list[Path] = field(default_factory=list)
+    excluded_secret_directories: list[Path] = field(default_factory=list)
     skipped_large_files: list[Path] = field(default_factory=list)
     inaccessible_paths: list[Path] = field(default_factory=list)
     skipped_symlinks: list[Path] = field(default_factory=list)
@@ -187,10 +188,10 @@ def scan_repository_details(
                     continue
 
                 if is_directory:
-                    if (
-                        entry.name.lower() in IGNORED_DIRECTORIES
-                        or is_likely_secret_file(relative_path)
-                    ):
+                    if is_likely_secret_file(relative_path):
+                        result.excluded_secret_directories.append(relative_path)
+                        continue
+                    if entry.name.lower() in IGNORED_DIRECTORIES:
                         continue
                     result.directories.append(relative_path)
                     walk(relative_path, scopes)
@@ -220,7 +221,10 @@ def scan_repository_details(
                 lower_name = entry.name.lower()
                 if entry.name in MANIFEST_FILENAMES or lower_name in {
                     name.lower() for name in MANIFEST_FILENAMES
-                }:
+                } or (
+                    lower_name.startswith("requirements")
+                    and lower_name.endswith(".txt")
+                ):
                     result.manifest_files.append(relative_path)
                 if (
                     entry.name in CONFIG_FILENAMES
@@ -242,6 +246,7 @@ def scan_repository_details(
         result.manifest_files,
         result.configuration_files,
         result.excluded_secret_files,
+        result.excluded_secret_directories,
         result.skipped_large_files,
         result.inaccessible_paths,
         result.skipped_symlinks,

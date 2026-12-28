@@ -2,13 +2,18 @@ from pathlib import Path
 
 from repobrain.analyzers.architecture import analyze_architecture
 from repobrain.analyzers.dependencies import detect_dependencies
-from repobrain.analyzers.entry_points import detect_entry_points
+from repobrain.analyzers.entry_points import (
+    detect_entry_points,
+    detect_package_exports,
+)
 from repobrain.analyzers.importance import score_important_files
 from repobrain.analyzers.importance import IMPORTANCE_SCORING_MODEL
 from repobrain.analyzers.languages import detect_languages
+from repobrain.analyzers.source_utils import is_auxiliary_path
 from repobrain.core.config import AnalysisConfig
 from repobrain.core.privacy import sanitize_metadata
 from repobrain.core.scanner import scan_repository_details
+from repobrain.graph.imports import build_import_graph
 
 
 def _project_summary(name: str, languages: dict, dependencies: dict) -> str:
@@ -17,7 +22,9 @@ def _project_summary(name: str, languages: dict, dependencies: dict) -> str:
         item["language"] for item in languages.get("languages", [])[:3]
     ]
     frameworks = [
-        item["name"] for item in dependencies.get("frameworks", [])
+        item["name"]
+        for item in dependencies.get("frameworks", [])
+        if not all(is_auxiliary_path(Path(source)) for source in item["detected_from"])
     ]
     if frameworks:
         technology = ", ".join(frameworks[:3])
@@ -99,6 +106,7 @@ def analyze_repository(
         scan.configuration_files,
         dependencies,
     )
+    import_graph = build_import_graph(root, scan.files)
     important_files = score_important_files(
         root,
         scan.files,
@@ -106,9 +114,10 @@ def analyze_repository(
         scan.manifest_files,
         scan.configuration_files,
         max_files=config.max_important_files,
+        import_graph=import_graph,
     )
     report = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "project": {
             "name": root.name or "repository",
             "summary": _project_summary(root.name or "repository", languages, dependencies),
@@ -130,6 +139,13 @@ def analyze_repository(
         "languages": languages,
         "dependencies": dependencies,
         "entry_points": entry_points,
+        "package_exports": detect_package_exports(root, scan.files),
+        "import_analysis": import_graph.summary(),
+        "excluded_paths": {
+            "secret_like": [path.as_posix() for path in scan.excluded_secret_files],
+            "secret_like_directories": [path.as_posix() for path in scan.excluded_secret_directories],
+            "oversized": [path.as_posix() for path in scan.skipped_large_files],
+        },
         "architecture": architecture,
         "important_files": important_files,
         "importance_scoring": IMPORTANCE_SCORING_MODEL,

@@ -11,6 +11,47 @@ def _list_or_empty(values: list[str]) -> str:
     return "\n".join(f"- {_code(value)}" for value in values) or "- None detected"
 
 
+def _capped(lines: list[str], budget: int) -> list[str]:
+    """Keep whole lines within a character budget and say how many were left out."""
+    kept, used = [], 0
+    for index, line in enumerate(lines):
+        used += len(line) + 1
+        if kept and used > budget:
+            return [*kept, f"- {len(lines) - index} more in the full report"]
+        kept.append(line)
+    return kept
+
+
+def _import_coverage(report: dict) -> list[str]:
+    analysis = report["import_analysis"]
+    if not analysis["local_imports"]:
+        return ["- No local Python, JavaScript or TypeScript imports were found."]
+    lines = [
+        f"- Followed {analysis['resolved']} of {analysis['local_imports']} local "
+        f"imports ({analysis['coverage']:.0%}); the rest could not be matched to a file."
+    ]
+    lines.extend(
+        f"- Not matched: {_code(item['import'])} "
+        f"({_code(item['path'])}, line {item['line']})"
+        for item in analysis["unresolved_examples"][:5]
+    )
+    return lines
+
+
+def _excluded_files(report: dict) -> list[str]:
+    lines = []
+    for label, key in (
+        ("Secret-like name", "secret_like"),
+        ("Folder with a secret-like name", "secret_like_directories"),
+        ("Too large", "oversized"),
+    ):
+        paths = report["excluded_paths"][key]
+        lines.extend(f"- {label}: {_code(path)}" for path in paths[:10])
+        if len(paths) > 10:
+            lines.append(f"- {label}: {len(paths) - 10} more in the JSON report")
+    return lines or ["- None"]
+
+
 def render_project_structure(report: dict) -> str:
     structure = report["project_structure"]
     lines = [f"# Project structure: {_code(report['project']['name'])}", ""]
@@ -194,13 +235,21 @@ def render_markdown_report(report: dict) -> str:
             "Scoring is deterministic: entry points +{entry_point}, manifests "
             "+{dependency_manifest}, configuration +{configuration_file}, source "
             "+{source_file}, import references +{imported_by_each_source_file} each "
-            "(capped at {import_reference_cap}), conventional source directories "
+            "(capped at {import_reference_cap}, then ordered by references), conventional source directories "
             "+{conventional_source_directory}, and project overview documents "
             "+{project_overview_documentation}; scores cap at {maximum}.".format(**model),
         ]
     )
     lines.extend(
         [
+            "",
+            "## Import coverage",
+            "",
+            *_import_coverage(report),
+            "",
+            "## Files not analyzed",
+            "",
+            *_excluded_files(report),
             "",
             "## Privacy and scope",
             "",
@@ -278,9 +327,75 @@ def render_context(report: dict, max_chars: int = 12_000) -> str:
     )
     context = "\n".join(lines)
     if len(context) > max_chars:
+        context = _short_context(report, max_chars)
+    if len(context) > max_chars:
         marker = "\n\n[Context truncated to the configured character limit.]\n"
         return context[: max(0, max_chars - len(marker))] + marker[:max_chars]
     return context
+
+
+def _short_context(report: dict, max_chars: int) -> str:
+    """Put what a reader needs first, and shorten the long lists instead of cutting."""
+    project = report["project"]
+    dependencies = report["dependencies"]
+    architecture = report["architecture"]
+
+    def names(items: list[dict], key: str) -> str:
+        found = [item[key] for item in items]
+        extra = f" and {len(found) - 8} more" if len(found) > 8 else ""
+        return (", ".join(found[:8]) or "not detected") + extra
+
+    lines = [
+        f"# Coding-agent context: {_code(project['name'])}",
+        "",
+        project["summary"],
+        "",
+        f"- Languages: {names(report['languages']['languages'], 'language')}",
+        f"- Frameworks: {names(dependencies['frameworks'], 'name')}",
+        "",
+        "## Entry points",
+        "",
+    ]
+    entries = [
+        f"- {_code(item['path'])} ({item['confidence']:.0%}): "
+        f"{'; '.join(item['evidence'])}"
+        for item in report["entry_points"]
+    ]
+    lines.extend(_capped(entries, max_chars // 5) or ["- No likely entry points found."])
+    lines.extend(["", "## Start here", ""])
+    important = [
+        f"- {_code(item['path'])}: {', '.join(item['reasons'])}"
+        for item in report["important_files"][:10]
+    ]
+    lines.extend(_capped(important, max_chars // 5) or ["- No files were ranked."])
+
+    closing = [
+        "",
+        "Only static structural evidence is summarized here, and long lists are "
+        "shortened. See repobrain-report.md or repobrain-report.json for the rest.",
+        "",
+    ]
+    sections = [
+        ("Important directories", architecture["source_directories"]),
+        ("Route files", architecture["route_files"]),
+        ("Database signals", architecture["database_indicators"]),
+        ("Infrastructure signals", architecture["infrastructure_indicators"]),
+        ("Test directories", architecture["test_directories"]),
+        ("Configuration", architecture["configuration_files"]),
+    ]
+    remaining = max_chars - len("\n".join([*lines, *closing]))
+    for index, (title, values) in enumerate(sections):
+        if not values:
+            continue
+        # Leave room for the heading, the "more" line and long single entries.
+        budget = remaining // (len(sections) - index) - len(title) - 50
+        body = _capped([f"- {_code(value)}" for value in values], budget)
+        section = ["", f"## {title}", "", *body]
+        size = len("\n".join(section)) + 1
+        if budget > 0 and size <= remaining:
+            lines.extend(section)
+            remaining -= size
+    return "\n".join([*lines, *closing])
 
 
 def write_reports(

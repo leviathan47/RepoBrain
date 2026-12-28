@@ -122,8 +122,9 @@ def parse_requirements(path: Path) -> list[dict[str, str]]:
     for line in path.read_text(
         encoding="utf-8", errors="replace"
     ).splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or line.startswith("-"):
+        line = re.split(r"(?:^|\s)#", line, maxsplit=1)[0].rstrip("\\ \t").strip()
+        line = re.split(r"\s--hash\b", line, maxsplit=1)[0]
+        if not line or line.startswith("-"):
             continue
         match = _DEPENDENCY_LINE.match(line)
         if match and "://" not in match.group(2):
@@ -416,22 +417,19 @@ def _parse_manifest(path: Path, ecosystem: str) -> list[dict[str, str]]:
     return parse_toml(path, ecosystem)
 
 
-def _manifest_is_gitignored(
-    root: Path,
-    relative_path: Path,
-    max_file_size: int,
-) -> bool:
+def _root_ignore_rules(root: Path, max_file_size: int) -> GitIgnoreSpec | None:
+    """Return the root ignore rules, or None when no manifest may be read."""
     ignore_file = root / ".gitignore"
     if ignore_file.is_symlink():
         logger.warning("Skipping manifests because root .gitignore is a symlink")
-        return True
+        return None
     if not ignore_file.is_file():
-        return False
+        return GitIgnoreSpec.from_lines([])
     try:
         if ignore_file.stat(follow_symlinks=False).st_size > max_file_size:
             logger.warning("Skipping manifests because root .gitignore exceeds the size limit")
-            return True
-        spec = GitIgnoreSpec.from_lines(
+            return None
+        return GitIgnoreSpec.from_lines(
             ignore_file.read_text(encoding="utf-8", errors="replace").splitlines()
         )
     except OSError as error:
@@ -439,8 +437,7 @@ def _manifest_is_gitignored(
             "Skipping manifests because root ignore rules are unreadable (%s)",
             type(error).__name__,
         )
-        return True
-    return spec.check_file(relative_path.as_posix()).include
+        return None
 
 
 def detect_dependencies(
@@ -470,6 +467,9 @@ def detect_dependencies(
                 continue
             paths.append(root / relative_path)
 
+    ignore_rules = _root_ignore_rules(root, max_file_size) if paths else None
+    if ignore_rules is None:
+        paths = []
     for path in paths:
         relative_path = path.relative_to(root)
         if (
@@ -478,7 +478,7 @@ def detect_dependencies(
                 for index in range(1, len(relative_path.parts) + 1)
             )
             or is_likely_secret_file(relative_path)
-            or _manifest_is_gitignored(root, relative_path, max_file_size)
+            or ignore_rules.check_file(relative_path.as_posix()).include
             or not path.is_file()
         ):
             continue

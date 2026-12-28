@@ -245,3 +245,18 @@ def test_detects_composer_gem_maven_and_gradle_manifests(tmp_path):
         "pom.xml",
         "build.gradle.kts",
     }
+
+def test_requirement_comments_and_hashes_are_not_part_of_the_version(tmp_path):
+    (tmp_path / "requirements.txt").write_text(
+        "fastapi==1.0 # web\nhttpx==2.0 \\\n    --hash=sha256:abc\n"
+        "rich>=13 ; python_version > '3.8'\n",
+        encoding="utf-8",
+    )
+
+    result = detect_dependencies(tmp_path)
+
+    assert [(d["name"], d["version"]) for d in result["dependencies"]] == [
+        ("fastapi", "==1.0"),
+        ("httpx", "==2.0"),
+        ("rich", ">=13 ; python_version > '3.8'"),
+    ]
