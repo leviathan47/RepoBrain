@@ -27,7 +27,33 @@ code.
 
 ## Requirements and installation
 
-Python 3.11 or newer is required.
+Python 3.11 or newer is required. The PyPI package is named `repobrain-cli`
+(from version 0.1.1); the command it installs is `repobrain`. The similarly
+named `repo-brain` package is a different project.
+
+```shell
+pipx install repobrain-cli
+# or, with uv
+uv tool install repobrain-cli
+# or, in an active virtual environment
+python -m pip install repobrain-cli
+```
+
+Run it once without installing:
+
+```shell
+uvx --from repobrain-cli repobrain analyze .
+```
+
+Install the latest unreleased code from GitHub:
+
+```shell
+pipx install git+https://github.com/leviathan47/RepoBrain
+```
+
+### From a source checkout
+
+On Windows:
 
 ```powershell
 python -m venv .venv
@@ -185,6 +211,6 @@ repositories and review generated reports before sharing them.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, tests, and
+See [CONTRIBUTING.md](https://github.com/leviathan47/RepoBrain/blob/main/CONTRIBUTING.md) for the development setup, tests, and
 contribution workflow. The current release and remaining work are tracked in
-[ROADMAP.md](ROADMAP.md).
+[ROADMAP.md](https://github.com/leviathan47/RepoBrain/blob/main/ROADMAP.md).

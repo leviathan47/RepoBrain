@@ -26,5 +26,5 @@
   repositories.
 - Consider structured configuration files and plugin interfaces only when
   concrete use cases justify them.
-- Validate release artifacts in a clean environment before publishing to
-  PyPI; no package has been published.
+- Publish `repobrain-cli` to PyPI. CI builds the release artifacts and tests
+  the wheel in a clean environment; no package has been published yet.

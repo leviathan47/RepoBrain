@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from repobrain import __version__
 from repobrain.cli import main
 
 
@@ -55,7 +56,7 @@ def test_cli_help_and_version(capsys):
     with pytest.raises(SystemExit) as version_exit:
         main(["--version"])
     assert version_exit.value.code == 0
-    assert "repobrain 0.1.0" in capsys.readouterr().out
+    assert f"repobrain {__version__}" in capsys.readouterr().out
 
 
 def test_cli_respects_excludes_and_file_size_limits(tmp_path: Path):
@@ -105,7 +106,7 @@ def test_module_entry_point_reports_version():
     )
 
     assert result.returncode == 0
-    assert "repobrain 0.1.0" in result.stdout
+    assert f"repobrain {__version__}" in result.stdout
 
 
 def test_cli_uses_default_output_directory(tmp_path: Path):
