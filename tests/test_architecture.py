@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from repobrain.analyzers.architecture import analyze_architecture
+from repodossier.analyzers.architecture import analyze_architecture
 
 
 def test_architecture_uses_paths_and_source_evidence(tmp_path: Path):

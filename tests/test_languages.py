@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from repobrain.analyzers.languages import detect_languages
+from repodossier.analyzers.languages import detect_languages
 
 
 def test_detect_python():

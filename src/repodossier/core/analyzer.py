@@ -1,19 +1,19 @@
 from pathlib import Path
 
-from repobrain.analyzers.architecture import analyze_architecture
-from repobrain.analyzers.dependencies import detect_dependencies
-from repobrain.analyzers.entry_points import (
+from repodossier.analyzers.architecture import analyze_architecture
+from repodossier.analyzers.dependencies import detect_dependencies
+from repodossier.analyzers.entry_points import (
     detect_entry_points,
     detect_package_exports,
 )
-from repobrain.analyzers.importance import score_important_files
-from repobrain.analyzers.importance import IMPORTANCE_SCORING_MODEL
-from repobrain.analyzers.languages import detect_languages
-from repobrain.analyzers.source_utils import is_auxiliary_path
-from repobrain.core.config import AnalysisConfig
-from repobrain.core.privacy import sanitize_metadata
-from repobrain.core.scanner import scan_repository_details
-from repobrain.graph.imports import build_import_graph
+from repodossier.analyzers.importance import score_important_files
+from repodossier.analyzers.importance import IMPORTANCE_SCORING_MODEL
+from repodossier.analyzers.languages import detect_languages
+from repodossier.analyzers.source_utils import is_auxiliary_path
+from repodossier.core.config import AnalysisConfig
+from repodossier.core.privacy import sanitize_metadata
+from repodossier.core.scanner import scan_repository_details
+from repodossier.graph.imports import build_import_graph
 
 
 def _project_summary(name: str, languages: dict, dependencies: dict) -> str:

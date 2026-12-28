@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from repobrain.analyzers.importance import score_important_files
+from repodossier.analyzers.importance import score_important_files
 
 
 def test_import_centrality_and_entry_points_are_explained(tmp_path: Path):

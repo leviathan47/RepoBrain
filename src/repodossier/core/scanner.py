@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pathspec import GitIgnoreSpec
 
-from repobrain.core.privacy import is_likely_secret_file
+from repodossier.core.privacy import is_likely_secret_file
 
 
 logger = logging.getLogger(__name__)
@@ -32,7 +32,8 @@ IGNORED_DIRECTORIES = {
     ".ssh",
     ".terraform",
     "secrets",
-    "repobrain-output",
+    "repodossier-output",
+    "repobrain-output",  # Reports written before the project was renamed.
 }
 
 MANIFEST_FILENAMES = {

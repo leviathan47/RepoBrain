@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from repobrain.core.scanner import scan_repository
-from repobrain.graph.imports import build_import_graph
+from repodossier.core.scanner import scan_repository
+from repodossier.graph.imports import build_import_graph
 
 
 def _graph(root: Path, sources: dict[str, str]):

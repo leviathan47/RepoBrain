@@ -1,6 +1,6 @@
 import pytest
 
-from repobrain.core.config import AnalysisConfig
+from repodossier.core.config import AnalysisConfig
 
 
 @pytest.mark.parametrize(

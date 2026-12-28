@@ -2,9 +2,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
-from repobrain.analyzers.entry_points import detect_entry_points
-from repobrain.analyzers.source_utils import SOURCE_SUFFIXES, is_auxiliary_path
-from repobrain.graph.imports import ImportGraph, build_import_graph
+from repodossier.analyzers.entry_points import detect_entry_points
+from repodossier.analyzers.source_utils import SOURCE_SUFFIXES, is_auxiliary_path
+from repodossier.graph.imports import ImportGraph, build_import_graph
 
 
 IMPORTANCE_SCORING_MODEL = {

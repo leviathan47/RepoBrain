@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from repobrain.core.scanner import scan_repository
-from repobrain.core.scanner import scan_repository_details
+from repodossier.core.scanner import scan_repository
+from repodossier.core.scanner import scan_repository_details
 
 
 def test_scanner_finds_files(tmp_path: Path):
@@ -154,7 +154,7 @@ def test_scanner_reports_inaccessible_directories(tmp_path: Path, monkeypatch):
             raise PermissionError("test permission denial")
         return original_scandir(path)
 
-    monkeypatch.setattr("repobrain.core.scanner.os.scandir", guarded_scandir)
+    monkeypatch.setattr("repodossier.core.scanner.os.scandir", guarded_scandir)
 
     result = scan_repository_details(tmp_path)
 

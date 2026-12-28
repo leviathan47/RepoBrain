@@ -1,4 +1,4 @@
-name: RepoBrain change report
+name: RepoDossier change report
 description: Shows what a pull request can affect and which tests to run, in the job summary. Needs no secrets and never blocks a merge.
 inputs:
   base:
@@ -21,12 +21,12 @@ runs:
         DIRECTORY: ${{ inputs.directory }}
         ACTION: ${{ github.action_path }}
       run: |
-        python -m venv "$RUNNER_TEMP/repobrain"
-        tool="$RUNNER_TEMP/repobrain/bin"
-        [ -d "$tool" ] || tool="$RUNNER_TEMP/repobrain/Scripts"
+        python -m venv "$RUNNER_TEMP/repodossier"
+        tool="$RUNNER_TEMP/repodossier/bin"
+        [ -d "$tool" ] || tool="$RUNNER_TEMP/repodossier/Scripts"
         "$tool/python" -m pip install --quiet "$ACTION"
-        if ! "$tool/repobrain" impact "$DIRECTORY" --base "$BASE" > "$RUNNER_TEMP/repobrain.md"; then
-          echo "::warning::RepoBrain could not compare this change. Check out the full history with fetch-depth: 0."
+        if ! "$tool/repodossier" impact "$DIRECTORY" --base "$BASE" > "$RUNNER_TEMP/repodossier.md"; then
+          echo "::warning::RepoDossier could not compare this change. Check out the full history with fetch-depth: 0."
           exit 0
         fi
-        head -c 900000 "$RUNNER_TEMP/repobrain.md" >> "$GITHUB_STEP_SUMMARY"
+        head -c 900000 "$RUNNER_TEMP/repodossier.md" >> "$GITHUB_STEP_SUMMARY"

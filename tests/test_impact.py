@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from repobrain.cli import main
-from repobrain.compare import compare_reports
-from repobrain.core.analyzer import analyze_repository
-from repobrain.generators.changes import render_comparison, render_impact
-from repobrain.gitio import GitRepository, GitUnavailable
-from repobrain.impact import analyze_impact
-from repobrain.mcp import Server
+from repodossier.cli import main
+from repodossier.compare import compare_reports
+from repodossier.core.analyzer import analyze_repository
+from repodossier.generators.changes import render_comparison, render_impact
+from repodossier.gitio import GitRepository, GitUnavailable
+from repodossier.impact import analyze_impact
+from repodossier.mcp import Server
 
 
 def _git(root: Path, *arguments: str) -> None:
@@ -277,7 +277,7 @@ def test_agent_server_keeps_standard_output_clean(shop: Path):
     source = Path(__file__).parents[1] / "src"
 
     result = subprocess.run(
-        [sys.executable, "-m", "repobrain", "mcp", str(shop)], input=messages, capture_output=True, check=True,
+        [sys.executable, "-m", "repodossier", "mcp", str(shop)], input=messages, capture_output=True, check=True,
         env={**os.environ, "PYTHONPATH": str(source)},
     )
 

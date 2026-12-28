@@ -3,7 +3,7 @@
 Usage: python benchmarks/run.py CACHE_DIRECTORY
 
 Downloads the repositories in entry_points.json with git on first use, so this
-script needs a network connection. RepoBrain itself does not.
+script needs a network connection. RepoDossier itself does not.
 """
 
 import json
@@ -12,8 +12,8 @@ import sys
 import time
 from pathlib import Path
 
-from repobrain.core.analyzer import analyze_repository
-from repobrain.generators.reports import render_context
+from repodossier.core.analyzer import analyze_repository
+from repodossier.generators.reports import render_context
 
 
 def checkout(cache: Path, repository: str, commit: str) -> Path:

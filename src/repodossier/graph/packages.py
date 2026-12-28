@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from repobrain.analyzers.source_utils import read_text_file
+from repodossier.analyzers.source_utils import read_text_file
 
 
 _BUILD_DIRECTORIES = {"build", "cjs", "dist", "es", "esm", "lib", "out"}

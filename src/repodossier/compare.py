@@ -1,4 +1,4 @@
-"""Compare two JSON reports written by ``repobrain analyze``."""
+"""Compare two JSON reports written by ``repodossier analyze``."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ def load_report(path: Path) -> dict:
         report = json.loads(Path(path).read_text(encoding="utf-8"))
         report["project"]["name"], report["files"], report["dependencies"]["dependencies"]
     except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError) as error:
-        raise ValueError(f"{path} is not a RepoBrain JSON report") from error
+        raise ValueError(f"{path} is not a RepoDossier JSON report") from error
     return report
 
 

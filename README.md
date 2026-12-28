@@ -1,8 +1,8 @@
-# RepoBrain
+# RepoDossier
 
 **Your codebase. Understood.**
 
-RepoBrain is a local-first codebase intelligence tool. Point it at a software
+RepoDossier is a local-first codebase intelligence tool. Point it at a software
 repository to get a structured inventory, dependency and framework signals,
 likely entry points, architecture clues, important files, and concise context
 for a coding agent. It works without an AI API key and does not upload source
@@ -36,7 +36,33 @@ code.
 
 ## Requirements and installation
 
-Python 3.11 or newer is required.
+Python 3.11 or newer is required. Up to version 0.1.0 this project was called
+RepoBrain; the command, the Python import and the report files are now named
+`repodossier`.
+
+```shell
+pipx install repodossier
+# or, with uv
+uv tool install repodossier
+# or, in an active virtual environment
+python -m pip install repodossier
+```
+
+Run it once without installing:
+
+```shell
+uvx repodossier analyze .
+```
+
+Install the latest unreleased code from GitHub:
+
+```shell
+pipx install git+https://github.com/leviathan47/RepoDossier
+```
+
+### From a source checkout
+
+On Windows:
 
 ```powershell
 python -m venv .venv
@@ -59,35 +85,35 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-The `repobrain` executable is installed by the package. You can also run it as
-`python -m repobrain`.
+The `repodossier` executable is installed by the package. You can also run it as
+`python -m repodossier`.
 
 ## Usage
 
-Analyze the current directory (reports go to `./repobrain-output`):
+Analyze the current directory (reports go to `./repodossier-output`):
 
 ```shell
-repobrain analyze .
+repodossier analyze .
 ```
 
 Analyze another repository and choose an output directory:
 
 ```shell
-repobrain analyze C:\work\my-project --output C:\reports\my-project
-repobrain analyze ./my-project --output ./analysis
+repodossier analyze C:\work\my-project --output C:\reports\my-project
+repodossier analyze ./my-project --output ./analysis
 ```
 
 Choose the main report format and tune scan/output limits:
 
 ```shell
-repobrain analyze . --format json
-repobrain analyze . --format markdown
-repobrain analyze . --exclude "fixtures/**" --exclude "*.generated.*"
-repobrain analyze . --max-file-size 2000000 --max-important-files 40
-repobrain analyze . --max-context-chars 8000 --max-tree-entries 300
-repobrain analyze . --verbose
-repobrain --help
-repobrain --version
+repodossier analyze . --format json
+repodossier analyze . --format markdown
+repodossier analyze . --exclude "fixtures/**" --exclude "*.generated.*"
+repodossier analyze . --max-file-size 2000000 --max-important-files 40
+repodossier analyze . --max-context-chars 8000 --max-tree-entries 300
+repodossier analyze . --verbose
+repodossier --help
+repodossier --version
 ```
 
 `--format both` is the default. `json` or `markdown` selects the main report
@@ -100,9 +126,9 @@ repository.
 Run this inside a Git repository:
 
 ```shell
-repobrain impact                      # changes you have not committed
-repobrain impact --base main          # everything since your branch left main
-repobrain impact --format tests       # only the paths of tests to run
+repodossier impact                      # changes you have not committed
+repodossier impact --base main          # everything since your branch left main
+repodossier impact --format tests       # only the paths of tests to run
 ```
 
 The report lists broken imports, tests, entry points and files that import the
@@ -126,49 +152,49 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: leviathan47/RepoBrain@main
+      - uses: leviathan47/RepoDossier@main
 ```
 
 ### Compare two scans
 
 ```shell
-repobrain compare old/repobrain-report.json new/repobrain-report.json
+repodossier compare old/repodossier-report.json new/repodossier-report.json
 ```
 
 ### Connect a coding agent
 
-`repobrain mcp` is a [Model Context Protocol](https://modelcontextprotocol.io)
+`repodossier mcp` is a [Model Context Protocol](https://modelcontextprotocol.io)
 server. The agent starts it and can then look up files, their imports and
 importers, and the effect of the current changes. It only reads. For Claude Code:
 
 ```shell
-claude mcp add repobrain -- repobrain mcp .
+claude mcp add repodossier -- repodossier mcp .
 ```
 
-Other agents need the command `repobrain` with the arguments `mcp` and the path
+Other agents need the command `repodossier` with the arguments `mcp` and the path
 of the repository.
 
 A small test found no gain for an agent that searches well by itself; see
-[ROADMAP.md](ROADMAP.md). RepoBrain itself sends nothing anywhere. The agent does send the answers it
+[ROADMAP.md](https://github.com/leviathan47/RepoDossier/blob/main/ROADMAP.md). RepoDossier itself sends nothing anywhere. The agent does send the answers it
 receives, such as file paths, to its own AI provider.
 
 ### CLI commands
 
 | Command | Purpose |
 | --- | --- |
-| `repobrain analyze [DIRECTORY]` | Analyze a repository and write reports. |
-| `repobrain impact [DIRECTORY]` | Show what changes can affect and which tests to run. |
-| `repobrain compare OLD NEW` | Compare two JSON reports. |
-| `repobrain mcp [DIRECTORY]` | Serve a coding agent over standard input and output. |
-| `repobrain analyze --help` | Show analyze options. |
-| `repobrain --help` | Show top-level CLI help. |
-| `repobrain --version` | Print the installed RepoBrain version. |
+| `repodossier analyze [DIRECTORY]` | Analyze a repository and write reports. |
+| `repodossier impact [DIRECTORY]` | Show what changes can affect and which tests to run. |
+| `repodossier compare OLD NEW` | Compare two JSON reports. |
+| `repodossier mcp [DIRECTORY]` | Serve a coding agent over standard input and output. |
+| `repodossier analyze --help` | Show analyze options. |
+| `repodossier --help` | Show top-level CLI help. |
+| `repodossier --version` | Print the installed RepoDossier version. |
 
 Useful `analyze` options:
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `--output PATH` | `<DIRECTORY>/repobrain-output` | Choose the report directory. |
+| `--output PATH` | `<DIRECTORY>/repodossier-output` | Choose the report directory. |
 | `--format {both,json,markdown}` | `both` | Select the main report format. |
 | `--exclude PATTERN` | None | Add a repeatable Git-ignore-style exclusion. |
 | `--max-file-size BYTES` | `1000000` | Skip larger files. |
@@ -179,9 +205,9 @@ Useful `analyze` options:
 
 Generated files:
 
-- `repobrain-report.json` (when JSON is selected)
-- `repobrain-report.md` (when Markdown is selected)
-- `repobrain-context.md`
+- `repodossier-report.json` (when JSON is selected)
+- `repodossier-report.md` (when Markdown is selected)
+- `repodossier-context.md`
 - `project-structure.md`
 - `important-files.md`
 - `dependencies.md`
@@ -206,7 +232,7 @@ complete runtime understanding.
 
 ## Dependency support
 
-RepoBrain recognizes `requirements*.txt`, `pyproject.toml` (PEP 621, Poetry,
+RepoDossier recognizes `requirements*.txt`, `pyproject.toml` (PEP 621, Poetry,
 and PDM sections), `Pipfile`, `package.json`, `Cargo.toml`, `go.mod`, `Gemfile`,
 `composer.json`, `pom.xml`, and common Groovy/Kotlin Gradle files. Manifest
 parsing is static: package lifecycle scripts and build files are never run.
@@ -216,7 +242,7 @@ dependency is still listed when the manifest format is supported.
 
 ## Privacy and security
 
-- Analysis runs locally; RepoBrain has no network client and requires no API
+- Analysis runs locally; RepoDossier has no network client and requires no API
   key.
 - Scanned code, build scripts, and package lifecycle scripts are never
   executed.
@@ -261,7 +287,7 @@ repositories and review generated reports before sharing them.
 - Ruby entry points, and commands without a file extension, are not detected.
 - Startup code quoted in a docstring or comment can still be reported as an
   entry point.
-- Purpose summaries are intentionally conservative. RepoBrain does not copy
+- Purpose summaries are intentionally conservative. RepoDossier does not copy
   README or source prose into AI context, so repositories with no recognizable
   stack may have an undetermined purpose.
 - Content-only secrets in otherwise ordinary source/config files cannot be
@@ -269,6 +295,6 @@ repositories and review generated reports before sharing them.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, tests, and
+See [CONTRIBUTING.md](https://github.com/leviathan47/RepoDossier/blob/main/CONTRIBUTING.md) for the development setup, tests, and
 contribution workflow. The current release and remaining work are tracked in
-[ROADMAP.md](ROADMAP.md).
+[ROADMAP.md](https://github.com/leviathan47/RepoDossier/blob/main/ROADMAP.md).

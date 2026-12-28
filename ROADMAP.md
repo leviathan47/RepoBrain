@@ -1,8 +1,8 @@
-# RepoBrain roadmap
+# RepoDossier roadmap
 
 ## MVP foundation — implemented
 
-- [x] Python 3.11+ package metadata and `repobrain` command.
+- [x] Python 3.11+ package metadata and `repodossier` command.
 - [x] Local repository inventory with `.gitignore`, explicit excludes, file
   size limits, inaccessible-path handling, and symlink avoidance.
 - [x] Language and common dependency-manifest detection.
@@ -33,7 +33,7 @@ afterwards, so later runs on these two repositories are not independent.
 
 Not in the first small test. Six Claude Haiku agents got the same two questions
 about uncommitted changes in cal.com (about 7,700 files): which imports broke,
-and which tests reach a changed file. Three also had `repobrain impact`.
+and which tests reach a changed file. Three also had `repodossier impact`.
 
 | | Without | With |
 | --- | ---: | ---: |
@@ -42,8 +42,8 @@ and which tests reach a changed file. Three also had `repobrain impact`.
 | Average tokens | 83,800 | 83,400 |
 | Average time | 53 s | 64 s |
 
-The agents checked RepoBrain's answer with their own search, so it saved
-nothing. RepoBrain alone found all 12 files with broken imports, and 7 of the 9
+The agents checked RepoDossier's answer with their own search, so it saved
+nothing. RepoDossier alone found all 12 files with broken imports, and 7 of the 9
 tests. Six runs on one repository cannot show small differences.
 
 ## Known follow-up work
@@ -53,12 +53,12 @@ tests. Six runs on one repository cannot show small differences.
 - Improve secret detection for content-only credentials without copying
   source text into generated artifacts.
 - Decide whether to read source files in folders whose name suggests secrets.
-  All three test agents that used RepoBrain found links missing because it
+  All three test agents that used RepoDossier found links missing because it
   skipped a `credentials` folder of ordinary code.
 - Repeat the coding-agent test below with harder tasks and other agents.
 - Extend `benchmarks/run.py` and add streaming/summary modes for very large
   repositories.
 - Consider structured configuration files and plugin interfaces only when
   concrete use cases justify them.
-- Validate release artifacts in a clean environment before publishing to
-  PyPI; no package has been published.
+- Publish `repodossier` to PyPI. CI builds the release artifacts and tests
+  the wheel in a clean environment; no package has been published yet.

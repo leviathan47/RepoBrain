@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from repobrain.analyzers.entry_points import detect_entry_points
-from repobrain.analyzers.entry_points import detect_package_exports
-from repobrain.core.scanner import scan_repository
+from repodossier.analyzers.entry_points import detect_entry_points
+from repodossier.analyzers.entry_points import detect_package_exports
+from repodossier.core.scanner import scan_repository
 
 
 def test_detects_contextual_python_entry_point(tmp_path: Path):
