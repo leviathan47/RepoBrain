@@ -37,7 +37,7 @@ code.
 ## Requirements and installation
 
 Python 3.11 or newer is required. The PyPI package is named `repobrain-cli`
-(from version 0.1.1); the command it installs is `repobrain`. The similarly
+(from version 0.2.0); the command it installs is `repobrain`. The similarly
 named `repo-brain` package is a different project.
 
 ```shell
@@ -175,7 +175,7 @@ Other agents need the command `repobrain` with the arguments `mcp` and the path
 of the repository.
 
 A small test found no gain for an agent that searches well by itself; see
-[ROADMAP.md](ROADMAP.md). RepoBrain itself sends nothing anywhere. The agent does send the answers it
+[ROADMAP.md](https://github.com/leviathan47/RepoBrain/blob/main/ROADMAP.md). RepoBrain itself sends nothing anywhere. The agent does send the answers it
 receives, such as file paths, to its own AI provider.
 
 ### CLI commands
