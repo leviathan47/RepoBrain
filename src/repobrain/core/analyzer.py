@@ -143,6 +143,7 @@ def analyze_repository(
         "import_analysis": import_graph.summary(),
         "excluded_paths": {
             "secret_like": [path.as_posix() for path in scan.excluded_secret_files],
+            "secret_like_directories": [path.as_posix() for path in scan.excluded_secret_directories],
             "oversized": [path.as_posix() for path in scan.skipped_large_files],
         },
         "architecture": architecture,
